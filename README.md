@@ -212,8 +212,8 @@ npm run seed -- --photos ~/Pictures/some-folder   # use your own photos
 
 Start a fresh wall at any time by deleting the `data/` folder.
 
-To open the admin page at http://localhost:3000/admin, set `ADMIN_PASSWORD` in `.env`, restart,
-and log in as user `admin`.
+To open the admin page at http://localhost:3000/admin, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, restart,
+and sign in on the login page (leave `ADMIN_EMAIL` empty to use the name `admin`). Sessions last 12 hours; use *Sign out* when done.
 
 ## 2. Connect Stripe
 
@@ -285,7 +285,7 @@ git clone <your repo> million-pixel && cd million-pixel
 cp .env.example .env
 #   BASE_URL=https://your-domain.com
 #   STRIPE_SECRET_KEY=sk_live_…   STRIPE_WEBHOOK_SECRET=whsec_…
-#   ADMIN_PASSWORD=<something long>
+#   ADMIN_EMAIL=you@example.com   ADMIN_PASSWORD=<something long>
 DOMAIN=your-domain.com docker compose up -d --build
 ```
 
@@ -332,8 +332,9 @@ cannot.
 | `SHOP_PRICE_PER_PIXEL_CENTS` | `500` | Plus: price of a pixel in the rectangle inside the shop |
 | `SHOP_PRICE_PER_EXTRA_PIXEL_CENTS` | `250` | Plus: price of any other pixel of a shop not quite rectangular |
 | `SHOP_FEATURED_PRICE_CENTS` | `4900` | Featuring a stall or shop: seen like a grand shop |
-| `CURRENCY` | `usd` | Any Stripe currency |
-| `ADMIN_PASSWORD` | – | Enables `/admin` (user `admin`) |
+| `CURRENCY` | `eur` | Any Stripe currency |
+| `ADMIN_EMAIL` | – | Login email for `/admin` (empty = the name `admin`) |
+| `ADMIN_PASSWORD` | – | Enables `/admin` (login page, 12-hour session) |
 | `MAX_PIXELS_PER_ORDER` | `10000` | Most pixels one order can buy: single pixels, a block or a shop |
 | `MAX_UPLOAD_MB` | `15` | Per photo (photos are shrunk in the browser first) |
 | `MAX_NOTE_LENGTH` | `500` | Characters per note |
@@ -407,7 +408,7 @@ test/           payment flow tests with a fake Stripe server, medina address tes
 2. **Stripe account:** create it in a country Stripe supports, then copy the *live* secret key into `STRIPE_SECRET_KEY`.
 3. **Payment methods:** Checkout offers whatever is turned on in the Stripe Dashboard (Settings, Payment methods): make sure Cards, Apple Pay and Google Pay are on. Apple Pay shows in Safari on Apple devices, Google Pay in Chrome with a saved card; both need HTTPS.
 4. **Webhook:** in Stripe (Developers, Webhooks) add `https://YOUR-DOMAIN/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.expired` and `checkout.session.async_payment_*`, and put its signing secret in `STRIPE_WEBHOOK_SECRET`.
-5. **Server:** set `NODE_ENV=production`, `BASE_URL=https://YOUR-DOMAIN`, `TRUST_PROXY=1`, `ADMIN_PASSWORD`, then `docker compose up -d` (Caddy gets the HTTPS certificate for `DOMAIN`).
+5. **Server:** set `NODE_ENV=production`, `BASE_URL=https://YOUR-DOMAIN`, `TRUST_PROXY=1`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, then `docker compose up -d` (Caddy gets the HTTPS certificate for `DOMAIN`).
 6. **Try it:** make one real $1 purchase with your own card, then refund it from `/admin`.
 7. **Backups:** run `npm run backup` daily (cron) and copy the whole `data/` folder off the server.
 

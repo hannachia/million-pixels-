@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>The Million Pixel Project</title>
-  <meta name="description" content="A wall of one million pixels where every pixel is a photo. Claim yours for $1, or buy a whole shop in the medina.">
+  <meta name="description" content="A wall of one million pixels where every pixel is a photo. Claim yours for €1, or buy a whole shop in the medina.">
   <meta property="og:title" content="The Million Pixel Project">
-  <meta property="og:description" content="A wall of one million pixels where every pixel is a photo. Claim yours for $1, or buy a whole shop in the medina.">
+  <meta property="og:description" content="A wall of one million pixels where every pixel is a photo. Claim yours for €1, or buy a whole shop in the medina.">
   <meta name="theme-color" content="#0c0b0a">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/app.css">
@@ -31,7 +31,7 @@
       <button id="sotd-btn" class="btn ghost sotd" hidden title="Shop of the day"><span class="sotd-star" aria-hidden="true">★</span><span class="sotd-text">Shop of the day: <strong id="sotd-name"></strong></span></button>
       <button id="myshop-btn" class="btn ghost" hidden>My shop</button>
       <button id="about-btn" class="btn ghost">How it works</button>
-      <button id="claim-btn" class="btn primary">Claim pixels <span class="price-tag" id="price-tag">$1 each</span></button>
+      <button id="claim-btn" class="btn primary">Claim pixels <span class="price-tag" id="price-tag">€1 each</span></button>
     </div>
   </header>
 
@@ -63,7 +63,7 @@
         <li><strong>Pick pixels:</strong> drag a block, or click one.</li>
         <li><strong>Add a photo</strong> or a short text.</li>
         <li><strong>Add a note</strong> if you like.</li>
-        <li><strong>Pay <span class="price-each">$1</span> a pixel.</strong> It goes live at once.</li>
+        <li><strong>Pay <span class="price-each">€1</span> a pixel.</strong> It goes live at once.</li>
       </ol>
       <h3 class="claim-or">Or buy a whole shop</h3>
       <canvas id="shop-demo" class="claim-demo" aria-hidden="true"></canvas>
@@ -71,7 +71,7 @@
         <li><strong>Click a gold shop.</strong> It's all yours but the walls.</li>
         <li><strong>Name it</strong>, pick its colour, add your website.</li>
         <li><strong>Add a photo</strong> or a short text.</li>
-        <li><strong>Pay <span class="price-base">$49</span> + <span class="price-shop">$5</span> a pixel</strong> (<span class="price-extra">$2.50</span> for odd corners). Its walls take your colour.</li>
+        <li><strong>Pay <span class="price-base">€49</span> + <span class="price-shop">€5</span> a pixel</strong> (<span class="price-extra">€2.50</span> for odd corners). Its walls take your colour.</li>
       </ol>
       <details class="shop-includes">
         <summary>What a shop includes, by its size</summary>
@@ -95,7 +95,7 @@
             <tr><th>Names a lane after it</th><td>–</td><td>–</td><td>✓</td></tr>
           </tbody>
         </table>
-        <p class="small muted">The bigger the shop, the more often it is in the photo tour and shop of the day. Any stall or shop can be <strong>featured</strong> for <span class="price-featured">$49</span> to be seen like a grand shop: on the map, first in the search, on the walks and in the tour.</p>
+        <p class="small muted">The bigger the shop, the more often it is in the photo tour and shop of the day. Any stall or shop can be <strong>featured</strong> for <span class="price-featured">€49</span> to be seen like a grand shop: on the map, first in the search, on the walks and in the tour.</p>
       </details>
       <p class="muted small">Zoom in on the wall to start. Click a step to see it again.</p>
     </div>
@@ -141,7 +141,7 @@
           <label class="field"><span>Gallery <small class="muted" id="shop-gallery-max">(up to 4 more photos)</small></span><input id="shop-gallery" type="file" accept="image/*" multiple></label>
           <div id="shop-gallery-thumbs" class="gallery-thumbs" hidden></div>
         </details>
-        <label class="check" id="shop-featured-row"><input type="checkbox" id="shop-featured"> <span><strong>Feature it</strong> for <span class="price-featured">$49</span> more: seen like a grand shop on the map, first in the search, on the walks and in the photo tour.</span></label>
+        <label class="check" id="shop-featured-row"><input type="checkbox" id="shop-featured"> <span><strong>Feature it</strong> for <span class="price-featured">€49</span> more: seen like a grand shop on the map, first in the search, on the walks and in the photo tour.</span></label>
       </div>
       <div id="sel-addr" class="addr sel-addr" hidden><div class="addr-door" hidden></div><p class="addr-kicker muted">Your new address</p><p class="addr-title"><span class="addr-t"></span><span class="addr-ar" lang="ar" dir="rtl"></span></p><p class="addr-detail"></p></div>
 
@@ -199,8 +199,8 @@
       <label class="check agree"><input type="checkbox" id="agree"><span>My photos and text follow the <a href="/terms.html" target="_blank" rel="noopener">content rules</a> and I have the right to publish them.</span></label>
       <p class="free-note" id="free-note" hidden></p>
       <div class="total">
-        <span id="total-desc" class="muted">0 pixels × $1</span>
-        <strong id="total-amount" class="num">$0</strong>
+        <span id="total-desc" class="muted">0 pixels × €1</span>
+        <strong id="total-amount" class="num">€0</strong>
       </div>
       <button id="pay-btn" class="btn primary wide" disabled>Pay with Stripe</button>
       <p class="fine" id="pay-fine">Secure payment by Stripe. Your pixels are held for 30 minutes while you pay.</p>
@@ -457,12 +457,12 @@
       <ol class="steps">
         <li>Press <strong>Claim pixels</strong> and pick free pixels. Each one has its own address in the medina under the wall.</li>
         <li>Upload one photo per pixel, or spread one photo across a block of pixels. Prefer words? Write a short text and pick its font and colours.</li>
-        <li>Add a note and pay <strong class="price-each">$1</strong> per pixel. Your photo goes live as soon as the payment clears.</li>
+        <li>Add a note and pay <strong class="price-each">€1</strong> per pixel. Your photo goes live as soon as the payment clears.</li>
       </ol>
       <h3>Or buy a whole shop</h3>
       <p>The medina's square-built shops are for sale, marked in gold. Pick one and it's yours, all but its walls: give it a name, a colour and your website, and spread one photo or text across it. Its name and icon show on the map from further out, it is listed in the search under Businesses, its walls glow in your colour at night, and its card has your description, hours, contact, gallery and a button to your website. You get its own link and QR code, a private link to change it any time, and its visitors each week.</p>
-      <p>A shop costs <strong class="price-base">$49</strong> plus <strong class="price-shop">$5</strong> per pixel of the rectangle inside it and <strong class="price-extra">$2.50</strong> for any others.</p>
-      <p>Bigger shops get more. A <strong>shop</strong> (30 pixels or more) adds an offer, a menu and more links, a gallery of 4 and 90 days of visitor stats by source. A <strong>grand shop</strong> (200 or more) is seen from the whole wall, stays 20 seconds in the photo tour with a slideshow, has a gallery of 12 and names a lane after itself. Bigger shops also come up more often in the tour and as shop of the day. Any smaller shop can be <strong>featured</strong> for <strong class="price-featured">$49</strong> to be seen like a grand one.</p>
+      <p>A shop costs <strong class="price-base">€49</strong> plus <strong class="price-shop">€5</strong> per pixel of the rectangle inside it and <strong class="price-extra">€2.50</strong> for any others.</p>
+      <p>Bigger shops get more. A <strong>shop</strong> (30 pixels or more) adds an offer, a menu and more links, a gallery of 4 and 90 days of visitor stats by source. A <strong>grand shop</strong> (200 or more) is seen from the whole wall, stays 20 seconds in the photo tour with a slideshow, has a gallery of 12 and names a lane after itself. Bigger shops also come up more often in the tour and as shop of the day. Any smaller shop can be <strong>featured</strong> for <strong class="price-featured">€49</strong> to be seen like a grand one.</p>
       <p class="muted small">Pixels are permanent. Photos that break the <a href="/terms.html" target="_blank" rel="noopener">content rules</a> are removed.</p>
       <div class="dialog-actions">
         <button class="btn ghost" value="cancel" id="about-cancel" hidden>Not now</button>

@@ -1,4 +1,4 @@
-// Admin area: /admin (HTTP Basic auth, user "admin", password ADMIN_PASSWORD).
+// Admin area: /admin (a login page with ADMIN_EMAIL + ADMIN_PASSWORD, then a session cookie).
 import crypto from 'node:crypto';
 import path from 'node:path';
 import express from 'express';
@@ -9,8 +9,21 @@ import { getOrder, getUpload, removeUpload } from './orders.js';
 import { refund, refundConflict } from './payments.js';
 import { claimedCount } from './wall.js';
 
-const failures = new Map();
-setInterval(() => failures.clear(), 15 * 60e3).unref();
+// ---------------------------------------------------------------- login (a normal login page + session cookie)
+
+const COOKIE = 'mpp_admin';
+const SESSION_MS = 12 * 3600e3;
+const TOKEN_RE = /^[a-f0-9]{64}$/;
+const sessions = new Map(); // sha256(token) -> expiry. In memory: a restart signs the admin out.
+const failures = new Map(); // ip -> failed logins in the last 15 minutes
+setInterval(() => {
+  failures.clear();
+  const t = Date.now();
+  for (const [k, exp] of sessions) if (exp < t) sessions.delete(k);
+}, 15 * 60e3).unref();
+
+const hashToken = (t) => crypto.createHash('sha256').update(t).digest('hex');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function safeEqual(a, b) {
   const ha = crypto.createHash('sha256').update(a).digest();
@@ -18,28 +31,41 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(ha, hb);
 }
 
-function requireAdmin(req, res, next) {
-  if (!config.adminPassword) {
-    return res.status(503).type('text').send('The admin area is disabled. Set ADMIN_PASSWORD in your .env file and restart.');
+function readToken(req) {
+  for (const part of String(req.headers.cookie || '').split(';')) {
+    const [k, v] = part.trim().split('=');
+    if (k === COOKIE && TOKEN_RE.test(v || '')) return v;
   }
-  if ((failures.get(req.ip) || 0) >= 20) {
-    return res.status(429).type('text').send('Too many failed logins. Try again in 15 minutes.');
-  }
-  const [scheme, encoded] = (req.headers.authorization || '').split(' ');
-  if (scheme === 'Basic' && encoded) {
-    const decoded = Buffer.from(encoded, 'base64').toString('utf8');
-    const sep = decoded.indexOf(':');
-    const user = decoded.slice(0, sep);
-    const pass = decoded.slice(sep + 1);
-    if (sep > 0 && user === 'admin' && safeEqual(pass, config.adminPassword)) return next();
-    failures.set(req.ip, (failures.get(req.ip) || 0) + 1);
-  }
-  res.set('WWW-Authenticate', 'Basic realm="Million Pixel admin", charset="UTF-8"');
-  res.status(401).type('text').send('Admin login required.');
+  return null;
 }
 
-// Browsers resend Basic-auth credentials on cross-site requests, so admin actions
-// must be same-origin JSON requests (a cross-site form cannot send those).
+function isLoggedIn(req) {
+  const token = readToken(req);
+  if (!token) return false;
+  const key = hashToken(token);
+  const exp = sessions.get(key);
+  if (!exp || exp < Date.now()) { sessions.delete(key); return false; }
+  return true;
+}
+
+const cookieOptions = { httpOnly: true, sameSite: 'strict', secure: config.isProduction, path: '/' };
+
+function adminEnabled(req, res, next) {
+  if (!config.adminPassword) {
+    return res.status(503).type('text').send('The admin area is disabled. Set ADMIN_PASSWORD (and ADMIN_EMAIL) in your .env file and restart.');
+  }
+  res.set('Cache-Control', 'no-store');
+  next();
+}
+
+function requireAdmin(req, res, next) {
+  if (isLoggedIn(req)) return next();
+  if (req.originalUrl.startsWith('/api/')) return res.status(401).json({ error: 'Please sign in again.' });
+  res.redirect('/admin/login');
+}
+
+// The admin API only takes same-origin JSON requests (a cross-site form cannot send those), on top of the
+// SameSite=Strict session cookie.
 function sameOriginJson(req, res, next) {
   if (req.method === 'GET' || req.method === 'HEAD') return next();
   const site = req.headers['sec-fetch-site'];
@@ -50,10 +76,52 @@ function sameOriginJson(req, res, next) {
 }
 
 export const adminRouter = express.Router();
-adminRouter.use(['/admin', '/api/admin'], requireAdmin);
+adminRouter.use(['/admin', '/api/admin'], adminEnabled);
 adminRouter.use('/api/admin', sameOriginJson);
 
 const adminDir = path.join(config.root, 'admin');
+
+// Public: the login page, its two files and the login request itself.
+adminRouter.get('/admin/login', (req, res) => {
+  if (isLoggedIn(req)) return res.redirect('/admin');
+  res.sendFile(path.join(adminDir, 'login.html'));
+});
+adminRouter.get('/admin/login.css', (req, res) => res.sendFile(path.join(adminDir, 'login.css')));
+adminRouter.get('/admin/login.js', (req, res) => res.sendFile(path.join(adminDir, 'login.js')));
+
+adminRouter.post('/api/admin/login', async (req, res) => {
+  if ((failures.get(req.ip) || 0) >= 10) {
+    return res.status(429).json({ error: 'Too many failed attempts. Try again in 15 minutes.' });
+  }
+  const email = String(req.body?.email || '').trim().toLowerCase().slice(0, 200);
+  const password = String(req.body?.password || '').slice(0, 500);
+  // Both are always checked, so the answer never says which one was wrong.
+  const emailOk = safeEqual(email, config.adminEmail || 'admin');
+  const passOk = safeEqual(password, config.adminPassword);
+  if (!(emailOk && passOk)) {
+    failures.set(req.ip, (failures.get(req.ip) || 0) + 1);
+    await wait(700);
+    return res.status(401).json({ error: 'Wrong email or password.' });
+  }
+  failures.delete(req.ip);
+  const token = crypto.randomBytes(32).toString('hex');
+  sessions.set(hashToken(token), Date.now() + SESSION_MS);
+  res.cookie(COOKIE, token, { ...cookieOptions, maxAge: SESSION_MS });
+  res.json({ ok: true });
+});
+
+// Everything below needs a signed-in admin.
+adminRouter.use(['/admin', '/api/admin'], requireAdmin);
+
+adminRouter.get('/api/admin/me', (req, res) => res.json({ email: config.adminEmail || 'admin' }));
+
+adminRouter.post('/api/admin/logout', (req, res) => {
+  const token = readToken(req);
+  if (token) sessions.delete(hashToken(token));
+  res.clearCookie(COOKIE, cookieOptions);
+  res.json({ ok: true });
+});
+
 adminRouter.get('/admin', (req, res) => res.sendFile(path.join(adminDir, 'index.html')));
 adminRouter.use('/admin', express.static(adminDir, { index: false }));
 

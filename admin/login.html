@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sign in · The Million Pixel Project</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/admin/login.css">
+  <script type="module" src="/admin/login.js"></script>
+</head>
+<body class="admin login-page">
+  <main class="login-wrap">
+    <form class="login-card" id="login-form" novalidate>
+      <span class="logo big" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <h1>Admin</h1>
+      <p class="muted">The Million Pixel Project</p>
+
+      <label class="lf">
+        <span>Email</span>
+        <input id="email" name="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required autofocus>
+      </label>
+      <label class="lf">
+        <span>Password</span>
+        <span class="pw">
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" id="toggle-pw" class="pw-toggle" aria-label="Show password" aria-pressed="false">Show</button>
+        </span>
+      </label>
+
+      <p id="error" class="login-error" role="alert" hidden></p>
+      <button class="btn primary login-btn" id="submit" type="submit">Sign in</button>
+      <a class="back" href="/">&larr; Back to the wall</a>
+    </form>
+  </main>
+</body>
+</html>

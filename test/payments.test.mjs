@@ -36,7 +36,7 @@ const A = await order('block', { x: 10, y: 10, w: 5, h: 4 });
 ok(A.status === 200 && A.body.checkoutUrl.startsWith('https://checkout.stripe.test/'), `A: order created, redirect to Stripe (${A.status})`);
 const sA = await sessionFor(A.body.orderId);
 ok(sA.params['line_items[0][quantity]'] === '20', 'A: quantity = 20 pixels');
-ok(sA.params['line_items[0][price_data][unit_amount]'] === '100' && sA.params['line_items[0][price_data][currency]'] === 'usd', 'A: unit price $1.00 USD');
+ok(sA.params['line_items[0][price_data][unit_amount]'] === '100' && sA.params['line_items[0][price_data][currency]'] === 'eur', 'A: unit price €1.00 EUR');
 ok(sA.params.mode === 'payment', 'A: mode=payment');
 const ttl = sA.expires_at - Date.now() / 1000; ok(ttl >= 1800 && ttl <= 1860, `A: session expires in 30-31 min, Stripe's minimum (${Math.round(ttl)}s)`);
 ok(sA.params.success_url === `${APP}/?order=${A.body.orderId}&checkout=success`, 'A: success_url points back to the wall');
@@ -125,7 +125,27 @@ const hRefunds = (await fakeState()).refunds.filter((r) => r.payment_intent === 
 ok(hRefunds.length === 1 && hRefunds[0].idempotencyKey === `conflict-refund-${H1.body.orderId}`, 'H: exactly one refund, with an idempotency key');
 
 // I. admin API rejects cross-site style requests
-const auth = { Authorization: 'Basic ' + Buffer.from('admin:testpw').toString('base64') };
+const loginReq = (body, extra = {}) => fetch(`${APP}/api/admin/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...extra }, body: JSON.stringify(body) });
+const bad1 = await loginReq({ email: 'boss@example.com', password: 'wrong' });
+ok(bad1.status === 401 && !bad1.headers.get('set-cookie'), 'I: wrong password -> 401, no session');
+const bad2 = await loginReq({ email: 'someone@else.com', password: 'testpw' });
+ok(bad2.status === 401, 'I: wrong email -> 401');
+const bad3 = await loginReq({ email: 'admin', password: 'testpw' });
+ok(bad3.status === 401, 'I: the old user name "admin" no longer works once ADMIN_EMAIL is set');
+const basic = await fetch(`${APP}/api/admin/stats`, { headers: { Authorization: 'Basic ' + Buffer.from('admin:testpw').toString('base64') } });
+ok(basic.status === 401, 'I: HTTP Basic auth is no longer accepted');
+const nav = await fetch(`${APP}/admin`, { redirect: 'manual' });
+ok(nav.status === 302 && nav.headers.get('location') === '/admin/login', 'I: /admin without a session redirects to the login page');
+const loginPage = await fetch(`${APP}/admin/login`);
+ok(loginPage.status === 200 && (await loginPage.text()).includes('Sign in'), 'I: the login page is public');
+const good = await loginReq({ email: ' BOSS@example.com ', password: 'testpw' });
+const sessionCookie = (good.headers.get('set-cookie') || '').split(';')[0];
+ok(good.ok && sessionCookie.startsWith('mpp_admin=') && /httponly/i.test(good.headers.get('set-cookie')) && /samesite=strict/i.test(good.headers.get('set-cookie')), 'I: right email (any case) + password -> HttpOnly SameSite=Strict session cookie');
+const auth = { Cookie: sessionCookie };
+const me = await fetch(`${APP}/api/admin/me`, { headers: auth }).then(j);
+ok(me.email === 'boss@example.com', 'I: /api/admin/me shows the admin email');
+const adminPage = await fetch(`${APP}/admin`, { headers: auth });
+ok(adminPage.status === 200 && (await adminPage.text()).includes('Sign out'), 'I: the admin page opens with the session');
 const pid = (await pixel(52, 50)).upload.id;
 const i1 = await fetch(`${APP}/api/admin/uploads/${pid}/remove`, { method: 'POST', headers: { ...auth, 'Content-Type': 'text/plain' }, body: 'x' });
 ok(i1.status === 403, `I: admin POST without JSON -> 403 (${i1.status})`);
@@ -134,7 +154,10 @@ ok(i2.status === 403, `I: cross-site admin POST -> 403 (${i2.status})`);
 const i3 = await fetch(`${APP}/api/admin/uploads/${pid}/remove`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: '{"reason":"test","refund":true}' }).then(j);
 ok(i3.ok && i3.refundId && (await pixel(52, 50)).status === 'free', 'I: same-origin admin removal works, refunds and frees the pixel');
 const i4 = await fetch(`${APP}/api/admin/stats`);
-ok(i4.status === 401, 'I: admin API needs the password');
+ok(i4.status === 401, 'I: admin API needs a signed-in admin');
+const out = await fetch(`${APP}/api/admin/logout`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: '{}' });
+const after = await fetch(`${APP}/api/admin/stats`, { headers: auth });
+ok(out.ok && after.status === 401, 'I: signing out ends the session');
 
 // K. malformed requests
 const k1 = await fetch(`${APP}/api/orders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });

@@ -32,7 +32,7 @@ export const config = {
   shopPriceCents: int(env.SHOP_PRICE_PER_PIXEL_CENTS, 500),            // …and a pixel in the rectangle inside it
   shopExtraPriceCents: int(env.SHOP_PRICE_PER_EXTRA_PIXEL_CENTS, 250), // …and a pixel of the rest of a shop not quite rectangular
   shopFeaturedPriceCents: int(env.SHOP_FEATURED_PRICE_CENTS, 4900),    // featuring a shop: seen like a grand one
-  currency: (env.CURRENCY || 'usd').toLowerCase(),
+  currency: (env.CURRENCY || 'eur').toLowerCase(),
   // Free pixels each visitor may claim before paying (single pixels and blocks only: shops and
   // featuring are always paid). Counted per visitor cookie AND per network address. 0 turns it off.
   freePixelsPerVisitor: Math.max(0, int(env.FREE_PIXELS_PER_VISITOR, 5)),
@@ -56,6 +56,7 @@ export const config = {
   allowTestModeInProduction: bool(env.ALLOW_TEST_MODE_IN_PRODUCTION, false),
 
   // Admin
+  adminEmail: (env.ADMIN_EMAIL || '').trim().toLowerCase(), // the login name; empty = the old name "admin"
   adminPassword: env.ADMIN_PASSWORD || '',
 
   // Storage

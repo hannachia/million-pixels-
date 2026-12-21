@@ -3,3 +3,7 @@ data/
 .env
 *.log
 .DS_Store
+.claude/
+*.zip
+*.sqlite
+backups/

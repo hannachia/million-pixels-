@@ -1,4 +1,14 @@
-import { $, api, el, fmt, money, toast } from '/js/util.js';
+import { $, api as rawApi, el, fmt, money, toast } from '/js/util.js';
+
+// If the session ended (or the server restarted), go back to the login page.
+async function api(path, opts) {
+  try {
+    return await rawApi(path, opts);
+  } catch (err) {
+    if (err.status === 401) { location.replace('/admin/login'); await new Promise(() => {}); }
+    throw err;
+  }
+}
 
 let view = 'reported';
 let offset = 0;
@@ -140,5 +150,11 @@ for (const b of document.querySelectorAll('[data-view]')) {
 }
 $('#more').addEventListener('click', () => load(true));
 
+$('#logout').addEventListener('click', async () => {
+  try { await api('/api/admin/logout', { method: 'POST', body: '{}' }); } catch { /* signed out anyway */ }
+  location.replace('/admin/login');
+});
+
+api('/api/admin/me').then((me) => { $('#who').textContent = me.email; }).catch(() => {});
 await loadStats();
 await load();

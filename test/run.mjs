@@ -21,6 +21,7 @@ const env = {
   APP_URL: `http://localhost:${APP_PORT}`,
   FAKE_STRIPE_URL: `http://localhost:${FAKE_PORT}`,
   ADMIN_PASSWORD: 'testpw',
+  ADMIN_EMAIL: 'Boss@Example.com',
   FREE_PIXELS_PER_VISITOR: '0', // the payment tests assume every pixel is paid; test/free.test.mjs covers the allowance
 };
 

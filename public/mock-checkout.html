@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test checkout · The Million Pixel Project</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/page.css">
+  <script type="module" src="/js/mock-checkout.js"></script>
+</head>
+<body>
+  <main class="checkout">
+    <span class="badge">TEST MODE</span>
+    <h1>Simulated checkout</h1>
+    <p class="muted">Stripe keys are not configured yet, so no real payment is taken. Add <code>STRIPE_SECRET_KEY</code> to switch to real Stripe Checkout.</p>
+    <div id="summary"></div>
+    <p id="error" class="error" hidden></p>
+    <div class="buttons">
+      <button id="pay" class="btn primary" disabled>Simulate successful payment</button>
+      <button id="cancel" class="btn">Cancel and go back</button>
+    </div>
+  </main>
+</body>
+</html>

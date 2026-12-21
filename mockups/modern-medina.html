@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modern medina plans</title>
+<style>
+  :root { --bg: #f4f2ec; --text: #1f1e1b; --muted: #6b675e; --line: rgba(0,0,0,0.12); --accent: #1e5aa8; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #141412; --text: #ecebe6; --muted: #a29d92; --line: rgba(255,255,255,0.14); --accent: #8fb6ec; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font: 500 26px/1.3 Georgia, serif; margin: 0 0 4px; }
+  p.lead { color: var(--muted); margin: 0 0 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .row .lab { font-size: 13px; color: var(--muted); min-width: 92px; }
+  .row button { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+  .row button.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; margin-top: 8px; }
+  @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+  canvas { display: block; width: 100%; }
+  .site { border-radius: 12px; padding: 0 14px 14px; transition: background-color .6s, color .6s; border: 1px solid var(--line); }
+  .site .bar { display: flex; align-items: center; gap: 8px; padding: 10px 0; font: 15px Georgia, serif; }
+  .site .bar .logo { display: grid; grid-template-columns: repeat(3, 5px); gap: 1.5px; }
+  .site .bar .logo i { width: 5px; height: 5px; border-radius: 1px; }
+  .site .bar .pill { margin-left: auto; font: 12px ui-sans-serif, system-ui, sans-serif; padding: 4px 10px; border-radius: 6px; border: 1px solid currentColor; }
+  .site canvas { cursor: crosshair; outline: 1px solid; outline-offset: 0; }
+  .zoom { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+  .cap { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+  h2 { font: 500 21px/1.3 Georgia, serif; margin: 18px 0 4px; }
+  .desc { margin: 4px 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+  .chips span { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .addr { font: italic 15px Georgia, serif; margin: 6px 0 0; padding: 8px 12px; border-left: 2px solid var(--accent); }
+  .lg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+  .lg span { display: inline-flex; align-items: center; gap: 6px; }
+  .lg i { width: 11px; height: 11px; border-radius: 2px; display: inline-block; outline: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+<h1>Modern medina plans</h1>
+<p class="lead">Six ways to rebuild the medina's streets and zones with modern architecture and city-planning ideas. Each works in all four times of day, with the website's colours shown around the map.</p>
+
+<div class="row" id="plans"><span class="lab">Plan</span>
+  <button class="on" data-p="tunis">Old and new</button>
+  <button data-p="solar">Solar medina</button>
+  <button data-p="super">Superblocks</button>
+  <button data-p="canal">Canal city</button>
+  <button data-p="rings">Garden rings</button>
+  <button data-p="flow">Flow city</button>
+</div>
+<div class="row" id="looks"><span class="lab">Time of day</span>
+  <button data-l="day">Day</button>
+  <button data-l="dusk">Dawn and dusk</button>
+  <button data-l="evening">Evening</button>
+  <button data-l="night">Night</button>
+</div>
+
+<div class="grid2">
+  <div>
+    <div class="site" id="site">
+      <div class="bar"><span class="logo" id="logo"></span><span>The Million Pixel Project</span><span class="pill" id="pill">Claim pixels</span></div>
+      <canvas id="ov" width="500" height="500"></canvas>
+    </div>
+    <p class="cap">The whole wall inside the website, in that time of day's colours · click to move the close-up</p>
+  </div>
+  <div>
+    <div class="zoom"><canvas id="cu" width="500" height="500" style="image-rendering:pixelated"></canvas></div>
+    <p class="cap">Close-up</p>
+  </div>
+</div>
+
+<h2 id="pt"></h2>
+<p class="desc" id="pd"></p>
+<div class="chips" id="pc"></div>
+<p class="addr" id="pa"></p>
+<div class="lg" id="lg"></div>
+</main>
+
+<script>
+function hs(a,b,c){let h=(Math.imul(a,374761393)+Math.imul(b,668265263)+Math.imul(c||0,1442695041))|0;h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0}
+const K=1/4294967296;
+function n2(x,y,s){const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);const a=hs(ix,iy,s)*K,b=hs(ix+1,iy,s)*K,c=hs(ix,iy+1,s)*K,d=hs(ix+1,iy+1,s)*K;const t=a+(b-a)*u,bt=c+(d-c)*u;return t+(bt-t)*v}
+const md=(a,m)=>((a%m)+m)%m;
+const sq=(v)=>v*v;
+const riv=(x)=>515+45*Math.sin(x/170+0.6)+18*Math.sin(x/61);
+const grid=(x,y,s,k)=>md(x,s)<k&&md(y,s)<k;
+
+// Materials, painted by each time of day's palette (as in the real medina map).
+const NAMES=['HOUSE','HOUSE2','LANE','LANE2','AVENUE','TRANSIT','STATION','WATER','BANK','PARK','TREE','SOLAR','SOLAR_LINE','WIND','COURT','PLAZA','FARM','FARM2','TOWER','SCHOOL','MARKET','CLINIC','LIBRARY','OLD','OLDLANE','BOULEVARD','PROMENADE','WETLAND','CANAL'];
+const M={};NAMES.forEach((n,i)=>{M[n]=i});
+const P=(o)=>NAMES.map((n)=>o[n]);
+const LOOKS={
+  day:{bg:'#e9e5db',text:'#14325f',accent:'#1e5aa8',frame:'rgba(20,52,100,0.28)',c:P({HOUSE:[236,233,225],HOUSE2:[222,219,210],LANE:[160,184,210],LANE2:[198,209,221],AVENUE:[70,110,170],TRANSIT:[20,150,200],STATION:[255,255,255],WATER:[40,96,160],BANK:[120,160,205],PARK:[170,202,142],TREE:[104,152,92],SOLAR:[70,110,170],SOLAR_LINE:[150,188,230],WIND:[214,170,90],COURT:[208,214,204],PLAZA:[192,214,172],FARM:[196,204,144],FARM2:[162,186,112],TOWER:[40,70,120],SCHOOL:[240,190,70],MARKET:[232,130,70],CLINIC:[220,90,100],LIBRARY:[140,120,210],OLD:[246,240,226],OLDLANE:[200,182,150],BOULEVARD:[120,142,174],PROMENADE:[20,150,200],WETLAND:[132,184,172],CANAL:[60,130,190]})},
+  dusk:{bg:'#1f130c',text:'#f8e8cc',accent:'#e3a467',frame:'rgba(250,228,190,0.22)',c:P({HOUSE:[66,42,30],HOUSE2:[56,36,26],LANE:[132,100,64],LANE2:[100,76,50],AVENUE:[176,134,76],TRANSIT:[240,170,90],STATION:[255,230,180],WATER:[22,64,72],BANK:[70,120,120],PARK:[62,80,40],TREE:[96,116,54],SOLAR:[90,60,70],SOLAR_LINE:[160,110,110],WIND:[240,190,110],COURT:[96,70,48],PLAZA:[80,96,48],FARM:[90,90,44],FARM2:[110,108,52],TOWER:[250,220,170],SCHOOL:[240,190,80],MARKET:[230,120,60],CLINIC:[220,90,80],LIBRARY:[170,130,200],OLD:[118,84,56],OLDLANE:[170,130,84],BOULEVARD:[150,112,70],PROMENADE:[255,190,110],WETLAND:[60,96,80],CANAL:[40,96,100]})},
+  evening:{bg:'#0c0b0a',text:'#f2efe6',accent:'#d6b04c',frame:'rgba(242,239,230,0.18)',c:P({HOUSE:[20,19,16],HOUSE2:[28,26,22],LANE:[52,46,32],LANE2:[38,34,26],AVENUE:[96,80,48],TRANSIT:[214,176,76],STATION:[250,230,170],WATER:[14,28,40],BANK:[44,68,88],PARK:[24,40,26],TREE:[40,66,38],SOLAR:[30,40,62],SOLAR_LINE:[70,96,140],WIND:[214,176,76],COURT:[40,38,32],PLAZA:[34,52,34],FARM:[36,44,26],FARM2:[48,58,30],TOWER:[242,230,200],SCHOOL:[214,176,76],MARKET:[200,120,70],CLINIC:[190,90,90],LIBRARY:[140,120,190],OLD:[44,40,32],OLDLANE:[90,76,50],BOULEVARD:[76,66,46],PROMENADE:[214,176,76],WETLAND:[28,48,44],CANAL:[24,56,76]})},
+  night:{bg:'#060606',text:'#ece8dc',accent:'#cbbf9c',frame:'rgba(236,232,220,0.14)',c:P({HOUSE:[10,12,16],HOUSE2:[15,17,22],LANE:[40,46,56],LANE2:[26,30,38],AVENUE:[70,84,104],TRANSIT:[80,220,230],STATION:[220,250,255],WATER:[10,22,34],BANK:[50,120,150],PARK:[12,26,22],TREE:[24,60,44],SOLAR:[16,30,56],SOLAR_LINE:[50,90,160],WIND:[230,200,120],COURT:[18,22,28],PLAZA:[16,40,32],FARM:[16,26,18],FARM2:[22,38,24],TOWER:[220,236,240],SCHOOL:[240,200,90],MARKET:[240,140,80],CLINIC:[230,110,120],LIBRARY:[160,140,230],OLD:[22,22,24],OLDLANE:[80,74,62],BOULEVARD:[56,64,80],PROMENADE:[90,220,160],WETLAND:[14,40,40],CANAL:[20,70,100]})},
+};
+
+function river(x,y,w){const d=Math.abs(y-riv(x));if(d<6)return d>4.5?M.BANK:M.WATER;if(d<w)return grid(x,y,7,2)?M.TREE:M.PARK;return -1}
+
+// Jittered-grid Voronoi, for the old medina's organic lanes.
+function vor(x,y,size,salt){const gx=Math.floor(x/size),gy=Math.floor(y/size);let e1=1e18,e2=1e18,id=0;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const cx=gx+i,cy=gy+j,h=hs(cx,cy,salt),px=(cx+0.2+0.6*((h&1023)/1023))*size,py=(cy+0.2+0.6*(((h>>>10)&1023)/1023))*size,e=sq(x-px)+sq(y-py);
+    if(e<e1){e2=e1;e1=e;id=h}else if(e<e2)e2=e}
+  return{gap:Math.sqrt(e2)-Math.sqrt(e1),id}}
+
+const PLANS={
+tunis:{t:'Old and new: the Tunis model',
+  d:'The way Tunis itself grew. The historic medina stays whole inside a ring boulevard laid where its ramparts once stood. From its gate a grand tree-lined avenue, like Avenue Habib Bourguiba, runs through a "ville nouvelle" of perimeter blocks with inner courtyards and diagonal boulevards, out to a lake ringed by a promenade and modern towers. South of the river, a newer district of mid-rise homes in parkland is served by trams.',
+  chips:['Historic core preserved','Ring boulevard on the old walls','Grand avenue','Perimeter blocks with courtyards','Lakeside towers and promenade','Tram district in parkland'],
+  addr:'3 Zenqet el-Qamar, in the medina · 21 Avenue en-Nour, Ville nouvelle · Borj ech-Chems, floor 9, Berges du Lac',
+  lg:['OLD','OLDLANE','BOULEVARD','HOUSE','COURT','TOWER','PROMENADE','TRANSIT','PARK','WATER'],
+  m(x,y){const r=river(x,y,26);if(r>=0)return r;
+    const lk=sq((x-880)/115)+sq((y-300)/170);
+    if(lk<1)return lk>0.9?M.BANK:M.WATER;
+    if(lk<1.09)return M.PROMENADE;
+    if(lk<1.7&&y<riv(x)-30){const cx=md(x,26),cy=md(y,26);return cx>6&&cx<18&&cy>6&&cy<18?M.TOWER:(grid(x,y,6,2)?M.TREE:M.PARK)}
+    const e=sq((x-400)/250)+sq((y-270)/190);
+    if(e<1){const w=vor(x+3*Math.sin(y/13),y+3*Math.sin(x/11),24,4);
+      const dm=Math.hypot(x-400,y-262);if(dm<4)return M.TOWER;if(dm<22)return M.COURT;
+      return w.gap<2?M.OLDLANE:M.OLD}
+    if(e<1.13)return (e<1.025||e>1.105)&&grid(x,y,6,2)?M.TREE:M.BOULEVARD;
+    if(y<riv(x)-28){
+      const dp=Math.hypot(x-720,y-300);if(dp<5)return M.WATER;if(dp<24)return M.PLAZA;
+      if(Math.abs(y-300)<10&&x>600)return Math.abs(y-300)>6&&md(x,6)<2?M.TREE:M.BOULEVARD;
+      for(const a of[0.7,-0.7,Math.PI-0.7,Math.PI+0.7]){const dx=x-720,dy=y-300,along=dx*Math.cos(a)+dy*Math.sin(a),off=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));if(along>0&&off<4)return M.BOULEVARD}
+      const gx=md(x,64),gy=md(y,44);if(gx<4||gy<4)return M.LANE;
+      return gx>14&&gx<54&&gy>12&&gy<36?M.COURT:M.HOUSE}
+    if(Math.abs(y-770)<1.6||Math.abs(x-520)<1.6)return M.TRANSIT;
+    for(const sx of[200,360,520,680,840]){if(Math.abs(Math.hypot(x-sx,y-770)-6)<1.4)return M.STATION}
+    const gx=md(x,50),gy=md(y,50);if(gx<3||gy<3)return M.LANE2;
+    const cell=hs(Math.floor(x/50),Math.floor(y/50),9);if(cell%11===0)return [M.SCHOOL,M.CLINIC,M.LIBRARY,M.MARKET][cell%4];
+    if(gx>7&&gx<45&&((gy>9&&gy<19)||(gy>30&&gy<40)))return M.HOUSE2;
+    return grid(x,y,6,2)?M.TREE:M.PARK}},
+solar:{t:'Solar medina',
+  d:'Inspired by Masdar City and by how medinas stay cool: compact courtyard homes along narrow, shaded lanes turned to catch the sea breeze, wind towers that pull cool air into the streets, solar canopies over whole blocks, a car-free centre ringed by a tram loop, and the river reborn as a linear park.',
+  chips:['Car-free core','Streets oriented to the breeze','Courtyard homes','Wind towers','Solar canopies','Tram loop','River park'],
+  addr:'7 Zenqet en-Nesma (Breeze Lane), Dar ech-Chems courtyard, flat 4 · tram stop Bab en-Nour',
+  lg:['HOUSE2','LANE','COURT','SOLAR_LINE','WIND','TRANSIT','PARK','WATER'],
+  m(x,y){const r=river(x,y,30);if(r>=0)return r;const rr=Math.hypot(x-500,y-500);if(Math.abs(rr-330)<2.2)return M.TRANSIT;
+    for(let k=0;k<8;k++){const a=k*Math.PI/4,dd=Math.hypot(x-500-330*Math.cos(a),y-500-330*Math.sin(a));if(dd<7&&dd>4.5)return M.STATION}
+    const rx=0.866*x+0.5*y,ry=-0.5*x+0.866*y,u=rx+6*Math.sin(ry/50),lu=md(u,36),lv=md(ry,24);if(lu<3.2)return M.LANE;if(lv<1.6)return M.LANE2;
+    const h=hs(Math.floor(u/36),Math.floor(ry/24),3);
+    if(h%5===0)return (Math.floor(lu)%4===0||Math.floor(lv)%4===0)?M.SOLAR_LINE:M.SOLAR;
+    if(h%3===0&&lu<7&&lv<5.6)return M.WIND;
+    if(Math.abs(lu-19.5)<5.5&&Math.abs(lv-12.8)<4.2)return (Math.abs(lu-19.5)<1.5&&Math.abs(lv-12.8)<1.5)?M.TREE:M.COURT;
+    return h%2?M.HOUSE:M.HOUSE2}},
+super:{t:'Superblocks: a 15-minute medina',
+  d:'Barcelona-style superblocks. Trams and deliveries stay on a grid of perimeter avenues; the streets inside each superblock become shaded green walkways that meet at a plaza with a school, market, clinic or library. Everything a family needs is a short walk away, and the inner streets are quiet enough for children to play in.',
+  chips:['15-minute city','Car-free inner streets','Green walkways','Neighbourhood plazas','Schools, markets, clinics, libraries','Tram grid'],
+  addr:'Superblock 4·6, 12 Green Street el-Yasmin, by the school plaza',
+  lg:['HOUSE','COURT','AVENUE','TRANSIT','PLAZA','SCHOOL','MARKET','CLINIC','LIBRARY'],
+  m(x,y){const r=river(x,y,22);if(r>=0)return r;const S=111.2,gx=md(x,S),gy=md(y,S);
+    if(gx<9||gy<9)return (Math.abs(gx-4.5)<0.8||Math.abs(gy-4.5)<0.8)?M.TRANSIT:M.AVENUE;
+    const lx=gx-9,ly=gy-9,cs=34.07,cx=md(lx,cs),cy=md(ly,cs),sb=hs(Math.floor(x/S),Math.floor(y/S),7);
+    if(Math.hypot(lx-51,ly-51)<8)return[M.SCHOOL,M.MARKET,M.CLINIC,M.LIBRARY][sb%4];
+    if(Math.abs(lx-51)<13&&Math.abs(ly-51)<13)return M.PLAZA;
+    if(cx<7||cy<7)return grid(x,y,6,2)?M.TREE:M.PLAZA;
+    if(cx>14&&cx<27&&cy>14&&cy<27)return M.COURT;return M.HOUSE}},
+canal:{t:'Canal city: a sponge medina',
+  d:'Blue-green infrastructure, like Copenhagen\u2019s harbour baths or China\u2019s sponge cities. Canals branch off the river through every district to carry away storm water and cool the air; wetland ponds sit where they meet. Quays with trees line the water, streets drain into planted swales, and many roofs are green. A city built to live with water instead of against it.',
+  chips:['Storm-water canals','Wetland ponds','Tree-lined quays','Green roofs','Pocket parks','Planted swale streets'],
+  addr:'12 Quai el-Bahr on canal 3, Dar el-Ward, flat 2 · near the bridge Qantret el-Hmama',
+  lg:['HOUSE','LANE','CANAL','WETLAND','TREE','PLAZA','PARK','WATER'],
+  m(x,y){const r=river(x,y,14);if(r>=0)return r;
+    let dv=1e9;for(let k=0;k<9;k++){const xk=60+k*115+18*Math.sin(y/95+k);dv=Math.min(dv,Math.abs(x-xk))}
+    let dh=1e9;for(let k=0;k<7;k++){const yk=150+k*150+14*Math.sin(x/85+k*2);if(Math.abs(yk-riv(x))>60)dh=Math.min(dh,Math.abs(y-yk))}
+    if(dv<20&&dh<20){const rr=Math.hypot(dv,dh);if(rr<11)return M.WATER;if(rr<19)return M.WETLAND}
+    const d=Math.min(dv,dh);if(d<3.5)return M.CANAL;if(d<5)return M.BANK;if(d<8)return M.LANE;if(d<10)return grid(x,y,4,2)?M.TREE:M.LANE;
+    const gx=md(x,34),gy=md(y,24);if(gx<2||gy<2)return md(x+y,5)<1?M.TREE:M.LANE2;
+    const h=hs(Math.floor(x/34),Math.floor(y/24),11);
+    if(h%6===0)return grid(x,y,5,2)?M.TREE:M.PARK;if(h%4===1)return M.PLAZA;
+    return gx>11&&gx<25&&gy>8&&gy<18?M.COURT:(h%2?M.HOUSE:M.HOUSE2)}},
+rings:{t:'Garden rings',
+  d:'Ebenezer Howard\u2019s garden city brought up to date: a vertical-forest tower in a central park, ring boulevards with driverless shuttles, eight green fingers that bring the countryside to every door, curved terraces of homes between them, and an outer belt of farms that feeds the city.',
+  chips:['Central park','Ring boulevards','Green fingers','Terraced homes','Urban farm belt'],
+  addr:'Ring 3, 18 Terrace el-Ward, beside the green finger ez-Zitouna',
+  lg:['HOUSE','COURT','TRANSIT','LANE','PARK','PLAZA','FARM2','TOWER'],
+  m(x,y){const r=river(x,y,18);if(r>=0)return r;const dx=x-500,dy=y-500,rr=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
+    if(rr<16)return M.TOWER;if(rr<75){const sp=md(a/(2*Math.PI)*30+rr/6,5);return sp<1.2?M.LANE:(grid(x,y,6,2)?M.TREE:M.PLAZA)}
+    if(rr>430)return md(x+y,10)<5?M.FARM:M.FARM2;
+    if(md(rr-75,85)<2.6)return M.TRANSIT;
+    const sec=2*Math.PI/8;if(Math.abs(md(a+sec/2,sec)-sec/2)*rr<14)return grid(x,y,7,2)?M.TREE:M.PARK;
+    const sec2=2*Math.PI/32;if(md(a,sec2)*rr<1.6)return M.LANE;
+    const q=md(rr-75,85);if(q>30&&q<55&&Math.abs(md(a,sec2)-sec2/2)*rr<rr*sec2*0.25)return M.COURT;return M.HOUSE}},
+flow:{t:'Flow city',
+  d:'Parametric architecture in the spirit of Zaha Hadid: streets follow the land and the river like water, long flowing terraces of homes rise and fall in waves, glowing promenades run every few streets, cross-paths cut down to the river, and parks pool wherever the flow slows.',
+  chips:['Parametric streets','Flowing terraces','Promenades','Cross-paths to the river','Pooled parks'],
+  addr:'Terrace 42 on the en-Nour wave, home 118',
+  lg:['HOUSE','HOUSE2','COURT','LANE','PROMENADE','LANE2','PARK','WATER'],
+  m(x,y){const r=river(x,y,10);if(r>=0)return r;const psi=y+80*n2(x/220,y/220,5)+30*Math.sin(x/130)-60*Math.exp(-sq((y-riv(x))/160));
+    const t=md(psi,26),band=Math.floor(psi/26);if(t<2.4)return band%4===0?M.PROMENADE:M.LANE;
+    const phi=x+60*n2(x/180,y/180,9)+0.4*psi;if(md(phi,95)<2)return M.LANE2;
+    if(n2(x/90,y/90,13)>0.72)return grid(x,y,6,2)?M.TREE:M.PARK;
+    const f=Math.abs(t/26-0.55);return f<0.12?M.COURT:f<0.3?M.HOUSE2:M.HOUSE}},
+};
+const LG_NAMES={HOUSE:'Homes',HOUSE2:'Homes',LANE:'Streets',LANE2:'Paths',AVENUE:'Avenues',TRANSIT:'Tram lines',STATION:'Stops',WATER:'Water',BANK:'Banks',PARK:'Parks',TREE:'Trees',SOLAR:'Solar canopies',SOLAR_LINE:'Solar canopies',WIND:'Wind towers',COURT:'Courtyards',PLAZA:'Plazas and green streets',FARM:'Farms',FARM2:'Farm belt',TOWER:'Towers',SCHOOL:'Schools',MARKET:'Markets',CLINIC:'Clinics',LIBRARY:'Libraries',OLD:'Historic medina',OLDLANE:'Medina lanes',BOULEVARD:'Boulevards',PROMENADE:'Promenades',WETLAND:'Wetlands',CANAL:'Canals'};
+
+const mats={},imgs={};
+function matsOf(p){if(mats[p])return mats[p];const a=new Uint8Array(1000*1000),f=PLANS[p].m;for(let y=0;y<1000;y++)for(let x=0;x<1000;x++)a[y*1000+x]=f(x+0.5,y+0.5);return mats[p]=a}
+function imageOf(p,l){const k=p+'/'+l;if(imgs[k])return imgs[k];const a=matsOf(p),c=LOOKS[l].c,cv=document.createElement('canvas');cv.width=cv.height=1000;
+  const cx=cv.getContext('2d'),img=cx.createImageData(1000,1000),d=img.data;for(let i=0;i<a.length;i++){const col=c[a[i]];d[i*4]=col[0];d[i*4+1]=col[1];d[i*4+2]=col[2];d[i*4+3]=255}
+  cx.putImageData(img,0,0);return imgs[k]=cv}
+
+// Start in the visitor's own time of day, as the site does.
+function lookNow(){const h=new Date().getHours()+new Date().getMinutes()/60;return h<5.25?'night':h<6.75?'dusk':h<17.75?'day':h<19.5?'dusk':h<24?'evening':'night'}
+let plan='tunis',look=lookNow(),zx=300,zy=180;
+const ov=document.getElementById('ov'),oc=ov.getContext('2d'),cu=document.getElementById('cu'),cc=cu.getContext('2d');
+function draw(){const L=LOOKS[look],im=imageOf(plan,look),pl=PLANS[plan];
+  const site=document.getElementById('site');site.style.background=L.bg;site.style.color=L.text;ov.style.outlineColor=L.frame;
+  document.getElementById('pill').style.color=L.accent;
+  const logo=document.getElementById('logo');if(!logo.children.length)for(const c of['#ff6b6b','#000','#4dabf7','#000','#d6b04c','#69db7c','#b197fc','#000','#ffa94d']){const i=document.createElement('i');i.style.background=c;logo.append(i)}
+  oc.imageSmoothingEnabled=true;oc.drawImage(im,0,0,500,500);oc.strokeStyle=L.accent;oc.lineWidth=2;oc.strokeRect(zx/2,zy/2,90,90);
+  cc.imageSmoothingEnabled=false;cc.drawImage(im,zx,zy,180,180,0,0,500,500);
+  document.getElementById('pt').textContent=pl.t;document.getElementById('pd').textContent=pl.d;document.getElementById('pa').textContent='Sample address: '+pl.addr;
+  const pc=document.getElementById('pc');pc.innerHTML='';for(const t of pl.chips){const s=document.createElement('span');s.textContent=t;pc.append(s)}
+  const lg=document.getElementById('lg');lg.innerHTML='';const seen=new Set();
+  for(const n of pl.lg){const name=LG_NAMES[n];if(seen.has(name))continue;seen.add(name);const s=document.createElement('span'),i=document.createElement('i');i.style.background=`rgb(${L.c[M[n]]})`;s.append(i,name);lg.append(s)}
+  document.querySelectorAll('#plans button').forEach((b)=>b.classList.toggle('on',b.dataset.p===plan));
+  document.querySelectorAll('#looks button').forEach((b)=>b.classList.toggle('on',b.dataset.l===look))}
+ov.addEventListener('click',(e)=>{const r=ov.getBoundingClientRect();zx=Math.max(0,Math.min(820,(e.clientX-r.left)/r.width*1000-90));zy=Math.max(0,Math.min(820,(e.clientY-r.top)/r.height*1000-90));draw()});
+document.querySelectorAll('#plans button').forEach((b)=>b.addEventListener('click',()=>{plan=b.dataset.p;draw()}));
+document.querySelectorAll('#looks button').forEach((b)=>b.addEventListener('click',()=>{look=b.dataset.l;draw()}));
+draw();
+</script>
+</body>
+</html>

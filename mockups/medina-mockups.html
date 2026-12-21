@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medina mock-ups</title>
+<style>
+  :root { --bg: #f4f2ec; --text: #1f1e1b; --muted: #6b675e; --line: rgba(0,0,0,0.12); --accent: #1e5aa8; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #141412; --text: #ecebe6; --muted: #a29d92; --line: rgba(255,255,255,0.14); --accent: #8fb6ec; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font: 500 26px/1.3 Georgia, serif; margin: 0 0 4px; }
+  h2 { font: 500 20px/1.3 Georgia, serif; margin: 40px 0 6px; }
+  p.lead { color: var(--muted); margin: 0 0 16px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; align-items: center; }
+  .tabs button { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+  .tabs button.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  canvas { display: block; width: 100%; border-radius: 10px; }
+  .cap { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+  .desc { margin: 12px 0 0; }
+  .lg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+  .lg span { display: inline-flex; align-items: center; gap: 6px; }
+  .lg i { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+  label.sl { margin-left: auto; font-size: 14px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+</style>
+</head>
+<body>
+<main>
+<h1>Medina mock-ups</h1>
+<p class="lead">Two sets to choose from: four futuristic plans for the medina, and a hilly medina with stairs, shown flat (as on the wall) and tilted in 3D.</p>
+
+<h2>1 · Futuristic medina</h2>
+<p class="lead">Each plan has new streets and zones. Click the overview to move the close-up.</p>
+<div class="tabs" id="ftabs">
+  <button class="on" data-o="solar">Solar medina</button>
+  <button data-o="super">Superblocks</button>
+  <button data-o="radial">Garden rings</button>
+  <button data-o="flow">Flow city</button>
+</div>
+<div class="grid2">
+  <div><canvas id="ov" width="500" height="500" style="cursor:crosshair;background:#0a0e14"></canvas><p class="cap">Whole wall · click to move the close-up</p></div>
+  <div><canvas id="cu" width="500" height="500" style="background:#0a0e14;image-rendering:pixelated"></canvas><p class="cap">Close-up</p></div>
+</div>
+<p class="desc" id="fd"></p>
+<div class="lg" id="lg"></div>
+
+<h2>2 · Hilly medina with stairs</h2>
+<p class="lead">A hillside section of the old town. Move the slider to make the hills steeper.</p>
+<div class="tabs" id="mtabs">
+  <button class="on" data-m="top">Top-down relief (on the wall)</button>
+  <button data-m="iso">Tilted 3D view</button>
+  <label class="sl">Hills <input type="range" id="hill" min="0" max="2" step="0.1" value="1"></label>
+</div>
+<canvas id="c3" width="1200" height="900" style="background:#e9e5db"></canvas>
+<p class="desc" id="cap3"></p>
+</main>
+
+<script>
+function hs(a,b,c){let h=(Math.imul(a,374761393)+Math.imul(b,668265263)+Math.imul(c||0,1442695041))|0;h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0}
+const K=1/4294967296;
+function n2(x,y,s){const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);const a=hs(ix,iy,s)*K,b=hs(ix+1,iy,s)*K,c=hs(ix,iy+1,s)*K,d=hs(ix+1,iy+1,s)*K;const t=a+(b-a)*u,bt=c+(d-c)*u;return t+(bt-t)*v}
+const md=(a,m)=>((a%m)+m)%m;
+
+// ---------------------------------------------------------------- 1 · futuristic plans
+(() => {
+const riv=x=>515+45*Math.sin(x/170+.6)+18*Math.sin(x/61);
+const C={bg:[10,14,20],bld:[28,36,46],bld2:[36,46,58],lane:[62,74,88],lane2:[46,56,68],cyan:[80,220,230],water:[24,80,130],waterEdge:[90,200,230],park:[26,72,52],tree:[52,128,84],solar:[34,66,124],solarLine:[70,130,210],wind:[232,200,120],court:[44,58,60],plaza:[40,104,72],farm:[38,72,40],farm2:[56,96,48],tower:[220,236,240]};
+function river(x,y,w){const d=Math.abs(y-riv(x));if(d<6)return d>4.5?C.waterEdge:C.water;if(d<w)return (md(x,7)<2&&md(y,7)<2)?C.tree:C.park;return null}
+const O={
+solar:{d:'Inspired by Masdar City and traditional medinas: compact courtyard homes along narrow, shaded lanes turned to catch the sea breeze, wind towers that cool the streets, solar canopies over whole blocks, a car-free centre ringed by a tram loop, and the river reborn as a linear park.',
+lg:[['Courtyard homes',C.bld2],['Breeze lanes',C.lane],['Solar canopies',C.solarLine],['Wind towers',C.wind],['Tram loop',C.cyan],['River park',C.park]],
+px(x,y){const rp=river(x,y,30);if(rp)return rp;const r=Math.hypot(x-500,y-500);if(Math.abs(r-330)<2.2)return C.cyan;
+for(let k=0;k<8;k++){const a=k*Math.PI/4,dd=Math.hypot(x-500-330*Math.cos(a),y-500-330*Math.sin(a));if(dd<7&&dd>4.5)return C.cyan}
+const rx=.866*x+.5*y,ry=-.5*x+.866*y,u=rx+6*Math.sin(ry/50),lu=md(u,36),lv=md(ry,24);if(lu<3.2)return C.lane;if(lv<1.6)return C.lane2;
+const h=hs(Math.floor(u/36),Math.floor(ry/24),3);
+if(h%5==0)return (Math.floor(lu)%4==0||Math.floor(lv)%4==0)?C.solarLine:C.solar;
+if(h%3==0&&lu<7&&lv<5.6)return C.wind;
+if(Math.abs(lu-19.5)<5.5&&Math.abs(lv-12.8)<4.2)return (Math.abs(lu-19.5)<1.5&&Math.abs(lv-12.8)<1.5)?C.tree:C.court;
+return h%2?C.bld:C.bld2}},
+super:{d:'Barcelona-style superblocks for a 15-minute city: trams and traffic stay on a grid of perimeter avenues, while the streets inside every superblock become green walkways meeting at a plaza with a school, market, clinic or library. Everyone lives a short walk from everything.',
+lg:[['Homes',C.bld2],['Perimeter avenues',C.lane],['Tram lines',C.cyan],['Green streets',C.plaza],['School',[240,200,90]],['Market',[240,140,80]],['Clinic',[230,110,120]],['Library',[160,140,230]]],
+px(x,y){const rp=river(x,y,22);if(rp)return rp;const S=111.2,gx=md(x,S),gy=md(y,S);
+if(gx<9||gy<9)return (Math.abs(gx-4.5)<.8||Math.abs(gy-4.5)<.8)?C.cyan:C.lane;
+const lx=gx-9,ly=gy-9,cs=34.07,cx=md(lx,cs),cy=md(ly,cs),sb=hs(Math.floor(x/S),Math.floor(y/S),7);
+if(Math.hypot(lx-51,ly-51)<8)return[[240,200,90],[240,140,80],[230,110,120],[160,140,230]][sb%4];
+if(Math.abs(lx-51)<13&&Math.abs(ly-51)<13)return C.plaza;
+if(cx<7||cy<7)return (md(x,6)<2&&md(y,6)<2)?C.tree:C.plaza;
+if(cx>14&&cx<27&&cy>14&&cy<27)return C.court;return C.bld2}},
+radial:{d:'A garden city in rings: a vertical-forest tower in a central park, ring boulevards with driverless shuttles, eight green fingers that bring the countryside to every door, curved terraces of homes between them, and an outer belt of farms that feeds the city.',
+lg:[['Terrace homes',C.bld2],['Ring boulevards',C.cyan],['Avenues',C.lane],['Green fingers',C.park],['Central park',C.plaza],['Farm belt',C.farm2]],
+px(x,y){const rp=river(x,y,18);if(rp)return rp;const dx=x-500,dy=y-500,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
+if(r<16)return C.tower;if(r<75){const sp=md(a/(2*Math.PI)*30+r/6,5);return sp<1.2?C.lane:(md(x,6)<2&&md(y,6)<2?C.tree:C.plaza)}
+if(r>430)return md(x+y,10)<5?C.farm:C.farm2;
+if(md(r-75,85)<2.6)return C.cyan;
+const sec=2*Math.PI/8;if(Math.abs(md(a+sec/2,sec)-sec/2)*r<14)return (md(x,7)<2&&md(y,7)<2)?C.tree:C.park;
+const sec2=2*Math.PI/32;if(md(a,sec2)*r<1.6)return C.lane;
+const rr=md(r-75,85);if(rr>30&&rr<55&&Math.abs(md(a,sec2)-sec2/2)*r<r*sec2*0.25)return C.court;return C.bld2}},
+flow:{d:'Parametric streets that follow the land and the river like water: long flowing terraces of homes rise and fall in waves, glowing promenades every few streets, cross-paths cut through to the river, and parks pool wherever the flow slows down.',
+lg:[['Flowing terraces',[52,70,92]],['Streets',C.lane],['Glowing promenades',C.cyan],['Cross paths',C.lane2],['Parks',C.park],['River',C.water]],
+px(x,y){const rp=river(x,y,10);if(rp)return rp;const psi=y+80*n2(x/220,y/220,5)+30*Math.sin(x/130)-60*Math.exp(-(((y-riv(x))/160)**2));
+const t=md(psi,26),band=Math.floor(psi/26);if(t<2.4)return band%4==0?C.cyan:C.lane;
+const phi=x+60*n2(x/180,y/180,9)+.4*psi;if(md(phi,95)<2)return C.lane2;
+if(n2(x/90,y/90,13)>.72)return (md(x,6)<2&&md(y,6)<2)?C.tree:C.park;
+const sh=1-Math.abs(t/26-.55)*1.6;return[22+30*sh|0,30+40*sh|0,42+50*sh|0]}}};
+const ov=document.getElementById('ov'),oc=ov.getContext('2d'),cu=document.getElementById('cu'),cc=cu.getContext('2d');
+let cur='solar',cx0=380,cy0=430;const cache={};
+function full(o){if(cache[o])return cache[o];const cv=document.createElement('canvas');cv.width=cv.height=1000;const c=cv.getContext('2d'),img=c.createImageData(1000,1000),d=img.data,f=O[o].px;
+for(let y=0;y<1000;y++)for(let x=0;x<1000;x++){const p=f(x+.5,y+.5)||C.bg,i=(y*1000+x)*4;d[i]=p[0];d[i+1]=p[1];d[i+2]=p[2];d[i+3]=255}c.putImageData(img,0,0);return cache[o]=cv}
+function draw(){const cv=full(cur);oc.imageSmoothingEnabled=true;oc.drawImage(cv,0,0,500,500);oc.strokeStyle='rgba(214,176,76,0.95)';oc.lineWidth=2;oc.strokeRect(cx0/2,cy0/2,90,90);
+cc.imageSmoothingEnabled=false;cc.drawImage(cv,cx0,cy0,180,180,0,0,500,500);
+document.getElementById('fd').textContent=O[cur].d;
+const lg=document.getElementById('lg');lg.innerHTML='';for(const[t,c]of O[cur].lg){const s=document.createElement('span'),i=document.createElement('i');i.style.background=`rgb(${c})`;s.append(i,t);lg.append(s)}}
+ov.addEventListener('click',e=>{const r=ov.getBoundingClientRect();cx0=Math.max(0,Math.min(820,(e.clientX-r.left)/r.width*1000-90));cy0=Math.max(0,Math.min(820,(e.clientY-r.top)/r.height*1000-90));draw()});
+document.querySelectorAll('#ftabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#ftabs button').forEach(x=>x.classList.toggle('on',x===b));cur=b.dataset.o;draw()}));
+draw();
+})();
+
+// ---------------------------------------------------------------- 2 · hilly medina
+(() => {
+const R=150,BS=17,seeds=[];
+for(let j=-1;j<=R/BS+1;j++)for(let i=-1;i<=R/BS+1;i++){const h=hs(i,j,4);seeds.push([(i+.2+.6*((h&1023)/1023))*BS,(j+.2+.6*(((h>>>10)&1023)/1023))*BS,seeds.length])}
+const terr0=(x,y)=>34*Math.exp(-((x-100)**2+(y-40)**2)/(2*42*42))+16*n2(x/55,y/55,1)+6*n2(x/22,y/22,2);
+const soukY=x=>112-0.35*x+10*Math.sin(x/22);
+let HX=1;const T=new Uint8Array(R*R),S=new Float32Array(R*R),G=new Float32Array(R*R),BID=new Int32Array(R*R),STEP=new Uint8Array(R*R);
+const MOSQ=[52,86];let MID=-1,md2=1e9;for(const sd of seeds){const d=(sd[0]-MOSQ[0])**2+(sd[1]-MOSQ[1])**2;if(d<md2){md2=d;MID=sd[2]}}
+const MC=[seeds[MID][0],seeds[MID][1]];
+function build(){const terr=(x,y)=>terr0(x,y)*HX;
+for(let y=0;y<R;y++)for(let x=0;x<R;x++){const i=y*R+x,px=x+.5,py=y+.5,wx=px+3*Math.sin(py/9),wy=py+3*Math.sin(px/11);
+let e1=1e9,e2=1e9,b1=null;for(const s of seeds){const e=(wx-s[0])**2+(wy-s[1])**2;if(e<e1){e2=e1;e1=e;b1=s}else if(e<e2)e2=e}
+const gap=Math.sqrt(e2)-Math.sqrt(e1),t=terr(px,py);G[i]=t;BID[i]=b1[2];
+const slope=Math.hypot(terr(px+1,py)-terr(px-1,py),terr(px,py+1)-terr(px,py-1))/2;
+const sd=Math.abs(py-soukY(px));let k,s;
+if(sd<3.2){k=1;s=t}else if(gap<2.3){k=2;s=t}
+else{const h=hs(b1[2],5),st=terr(b1[0],b1[1]);
+if(b1[2]===MID){k=7;s=st+9;if(Math.hypot(px-MC[0]-3,py-MC[1]+2)<2.3){k=8;s=st+34}else if(Math.hypot(px-MC[0]+2,py-MC[1]-1)<4.5){k=9;s=st+9+Math.sqrt(Math.max(0,20-(px-MC[0]+2)**2-(py-MC[1]-1)**2))*1.2}}
+else if(h%11==0){k=4;s=st+((Math.floor(px)%4<2&&Math.floor(py)%4<2)?5:0.5)}
+else if(h%13==0){k=5;s=st;if(Math.hypot(px-b1[0],py-b1[1])<2.2)k=6}
+else{k=3;s=st+5+(h%3)*3.5}}
+if((k==1||k==2)&&slope>0.28*Math.max(HX,0.3)){STEP[i]=1;s=Math.floor(t/2.2)*2.2}else STEP[i]=0;
+T[i]=k;S[i]=s}}
+const COL={1:[188,170,128],2:[208,198,178],3:[240,238,230],4:[110,156,96],5:[214,204,184],6:[60,120,190],7:[244,238,222],8:[246,240,226],9:[236,230,214]};
+function base(i){const k=T[i];let c=COL[k];if(k==3){const v=hs(BID[i],9)%3*5;c=[c[0]-v,c[1]-v,c[2]-v]}if(STEP[i])c=(Math.floor(G[i]/1.1)%2)?[230,220,200]:[168,158,138];if(k==4&&S[i]-G[i]<1)c=[150,186,120];return c}
+const cv=document.getElementById('c3'),c=cv.getContext('2d');
+const at=(x,y)=>S[Math.max(0,Math.min(R-1,y))*R+Math.max(0,Math.min(R-1,x))];
+function top(){cv.height=900;c.fillStyle='#e9e5db';c.fillRect(0,0,1200,900);const u=6,ox=150;
+for(let y=0;y<R;y++)for(let x=0;x<R;x++){const i=y*R+x,s=S[i];let sh=0.9+0.035*((at(x-1,y)-at(x+1,y))+(at(x,y-1)-at(x,y+1)));
+let shadow=false;for(let k=1;k<10;k++){if(at(x-k,y-k)>s+k*1.3){shadow=true;break}}if(shadow)sh*=0.72;sh=Math.max(.5,Math.min(1.12,sh));
+const g=(x2,y2)=>G[Math.max(0,Math.min(R-1,y2))*R+Math.max(0,Math.min(R-1,x2))];
+sh*=Math.max(.7,Math.min(1.2,1+0.05*((g(x-3,y)-g(x+3,y))+(g(x,y-3)-g(x,y+3)))));
+let b=base(i);const open=T[i]===1||T[i]===2;
+if(open&&!STEP[i]&&(Math.floor(g(x,y)/4)!==Math.floor(g(x+1,y)/4)||Math.floor(g(x,y)/4)!==Math.floor(g(x,y+1)/4)))b=[140,128,104];
+c.fillStyle=`rgb(${b[0]*sh|0},${b[1]*sh|0},${b[2]*sh|0})`;c.fillRect(ox+x*u,y*u,u,u)}
+c.font='italic 20px Georgia,serif';c.lineWidth=4;c.strokeStyle='rgba(255,255,255,0.85)';c.fillStyle='rgba(20,52,100,0.95)';
+for(const[t,tx,ty]of[['Souk el-Attarine',ox+40*6,soukY(40)*6+34],['el-Jamaa el-Kbir',ox+MC[0]*6,MC[1]*6+70],['the hilltop',ox+100*6,40*6-80]]){c.textAlign='center';c.strokeText(t,tx,ty);c.fillText(t,tx,ty)}c.textAlign='left';
+document.getElementById('cap3').textContent='Top-down relief: the wall stays a flat grid of pixels, so claiming works exactly as now. The hills come from light and shadow: houses step up the slope with flat roofs at their own level and cast shadows across the lanes, and steep lanes become stairs (the light and dark stripes). The Great Mosque with its square minaret stands at the left.'}
+function iso(){const u=4,v=2,zs=2.6;cv.height=980;c.fillStyle='#e9e5db';c.fillRect(0,0,1200,980);const ox=600,oy=170;
+const P=(x,y,z)=>[ox+(x-y)*u,oy+(x+y)*v-z*zs],shade=(b,f)=>`rgb(${b[0]*f|0},${b[1]*f|0},${b[2]*f|0})`;
+for(let d=0;d<2*R-1;d++)for(let x=Math.max(0,d-R+1);x<=Math.min(R-1,d);x++){const y=d-x,i=y*R+x,z=S[i],b=base(i);
+const zl=y+1<R?S[(y+1)*R+x]:0,zr=x+1<R?S[y*R+x+1]:0;
+const wall=(T[i]==3||T[i]==7||T[i]==8)&&hs(i,77)%9==0&&z-G[i]>3?[52,98,160]:null;
+if(zl<z){const a=P(x,y+1,z),b2=P(x+1,y+1,z),cc=P(x+1,y+1,zl),dd=P(x,y+1,zl);c.beginPath();c.moveTo(...a);c.lineTo(...b2);c.lineTo(...cc);c.lineTo(...dd);c.closePath();c.fillStyle=shade(wall||b,.82);c.fill()}
+if(zr<z){const a=P(x+1,y,z),b2=P(x+1,y+1,z),cc=P(x+1,y+1,zr),dd=P(x+1,y,zr);c.beginPath();c.moveTo(...a);c.lineTo(...b2);c.lineTo(...cc);c.lineTo(...dd);c.closePath();c.fillStyle=shade(wall||b,.64);c.fill()}
+const p1=P(x,y,z),p2=P(x+1,y,z),p3=P(x+1,y+1,z),p4=P(x,y+1,z);c.beginPath();c.moveTo(...p1);c.lineTo(...p2);c.lineTo(...p3);c.lineTo(...p4);c.closePath();c.fillStyle=shade(b,1);c.fill()}
+document.getElementById('cap3').textContent='Tilted 3D view: the same streets seen from an angle. Whitewashed houses with blue windows terrace up the hill, lanes climb in flights of stairs, the souk winds up the slope, and the minaret rises above the domes. It would be a separate "explore in 3D" view; the claiming wall itself has to stay flat so every pixel lines up with its photo.'}
+let mode='top';function draw(){build();mode=='top'?top():iso()}
+document.querySelectorAll('#mtabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#mtabs button').forEach(x=>x.classList.toggle('on',x===b));mode=b.dataset.m;mode=='top'?top():iso()}));
+document.getElementById('hill').addEventListener('change',e=>{HX=+e.target.value;draw()});
+draw();
+})();
+</script>
+</body>
+</html>

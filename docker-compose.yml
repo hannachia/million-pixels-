@@ -1,0 +1,35 @@
+# One-command production setup on a VPS:
+#   1. Point your domain's DNS (A record) at the server.
+#   2. cp .env.example .env  and fill in BASE_URL=https://your-domain, Stripe keys, ADMIN_PASSWORD.
+#   3. DOMAIN=your-domain docker compose up -d --build
+# Caddy fetches and renews the HTTPS certificate automatically.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /app/data
+      TRUST_PROXY: "1"
+    volumes:
+      - pixel-data:/app/data
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN to your domain name, e.g. DOMAIN=millionpixel.example}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  pixel-data:
+  caddy-data:
+  caddy-config:

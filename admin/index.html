@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin · The Million Pixel Project</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script type="module" src="/admin/admin.js"></script>
+</head>
+<body class="admin">
+  <header class="admin-top">
+    <a class="brand" href="/">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="brand-text"><strong>The Million Pixel Project</strong><small>Admin</small></span>
+    </a>
+    <span id="mode" class="mode"></span>
+  </header>
+
+  <main class="admin-main">
+    <section class="kpis" id="kpis"></section>
+
+    <nav class="seg tabs" role="tablist">
+      <button data-view="reported" class="active">Reported <span id="reported-count" class="count"></span></button>
+      <button data-view="recent">Recent photos</button>
+      <button data-view="removed">Removed</button>
+      <button data-view="orders">Orders</button>
+    </nav>
+
+    <section id="list" class="list" aria-live="polite"></section>
+    <div class="more"><button id="more" class="btn ghost" hidden>Load more</button></div>
+  </main>
+
+  <dialog id="remove-dialog" class="dialog">
+    <form method="dialog" id="remove-form">
+      <h2>Remove this photo?</h2>
+      <p class="muted small">The photo and note are deleted and its pixels become free again. This cannot be undone.</p>
+      <textarea id="remove-reason" rows="3" placeholder="Reason (kept in the admin log)"></textarea>
+      <label class="check"><input type="checkbox" id="remove-refund"><span>Refund the buyer for these pixels (<span id="remove-amount"></span>)</span></label>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="remove-cancel">Cancel</button>
+        <button type="submit" class="btn danger">Remove photo</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>
